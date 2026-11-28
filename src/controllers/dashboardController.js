@@ -11,20 +11,36 @@ var camposMusica = [
     ["link", "link", "link", false]
 ];
 
-async function buscarEmocoesPoesia(req, res) {
-    res.json(await dashboardModel.buscarEmocoesPoesia());
+async function buscarEmocoesPoesia(req, res, next) {
+    try {
+        res.json(await dashboardModel.buscarEmocoesPoesia());
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-async function listarEmocoes(req, res) {
-    res.json(await dashboardModel.listarEmocoes());
+async function listarEmocoes(req, res, next) {
+    try {
+        res.json(await dashboardModel.listarEmocoes());
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-async function listarPoesias(req, res) {
-    res.json(await dashboardModel.listarObras("poesia"));
+async function listarPoesias(req, res, next) {
+    try {
+        res.json(await dashboardModel.listarObras("poesia"));
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-async function listarMusicas(req, res) {
-    res.json(await dashboardModel.listarObras("musica"));
+async function listarMusicas(req, res, next) {
+    try {
+        res.json(await dashboardModel.listarObras("musica"));
+    } catch (erro) {
+        next(erro);
+    }
 }
 
 function lerEmocoes(corpo) {
@@ -50,43 +66,51 @@ function lerEmocoes(corpo) {
     throw erro;
 }
 
-async function salvarObra(req, res, tipo, campos) {
-    var novo = req.method === "POST";
-    var id = novo ? null : validacao.inteiro(req.params.id, 1, 2147483647);
-    if (!novo && id === null) return res.status(400).send("ID inválido.");
+async function salvarObra(req, res, next, tipo, campos) {
+    try {
+        var novo = req.method === "POST";
+        var id = novo ? null : validacao.inteiro(req.params.id, 1, 2147483647);
+        if (!novo && id === null) return res.status(400).send("ID inválido.");
 
-    var dados = validacao.lerCampos(req.body, campos);
-    var emocoes = lerEmocoes(req.body);
-    var resultado = await dashboardModel.salvarObra(tipo, id, dados, emocoes, req.usuario.id);
-    if (!resultado) return res.status(404).send("Obra não encontrada.");
+        var dados = validacao.lerCampos(req.body, campos);
+        var emocoes = lerEmocoes(req.body);
+        var resultado = await dashboardModel.salvarObra(tipo, id, dados, emocoes, req.usuario.id);
+        if (!resultado) return res.status(404).send("Obra não encontrada.");
 
-    res.status(novo ? 201 : 200).json(resultado);
+        res.status(novo ? 201 : 200).json(resultado);
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-function salvarPoesia(req, res) {
-    return salvarObra(req, res, "poesia", camposPoesia);
+function salvarPoesia(req, res, next) {
+    return salvarObra(req, res, next, "poesia", camposPoesia);
 }
 
-function salvarMusica(req, res) {
-    return salvarObra(req, res, "musica", camposMusica);
+function salvarMusica(req, res, next) {
+    return salvarObra(req, res, next, "musica", camposMusica);
 }
 
-async function excluirObra(req, res, tipo) {
-    var id = validacao.inteiro(req.params.id, 1, 2147483647);
-    if (id === null) return res.status(400).send("ID inválido.");
+async function excluirObra(req, res, next, tipo) {
+    try {
+        var id = validacao.inteiro(req.params.id, 1, 2147483647);
+        if (id === null) return res.status(400).send("ID inválido.");
 
-    var excluida = await dashboardModel.excluirObra(tipo, id);
-    if (!excluida) return res.status(404).send("Obra não encontrada.");
+        var excluida = await dashboardModel.excluirObra(tipo, id);
+        if (!excluida) return res.status(404).send("Obra não encontrada.");
 
-    res.sendStatus(204);
+        res.sendStatus(204);
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-function excluirPoesia(req, res) {
-    return excluirObra(req, res, "poesia");
+function excluirPoesia(req, res, next) {
+    return excluirObra(req, res, next, "poesia");
 }
 
-function excluirMusica(req, res) {
-    return excluirObra(req, res, "musica");
+function excluirMusica(req, res, next) {
+    return excluirObra(req, res, next, "musica");
 }
 
 module.exports = {
