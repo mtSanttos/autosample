@@ -2,6 +2,7 @@
 
 USE autosample;
 
+
 CREATE TABLE usuario (
 id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
 nome	varchar(50) NOT NULL,
