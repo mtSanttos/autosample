@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autosample | Dashboard</title>
+  <link rel="icon" type="image/png" href="../assets/imgs/simbolo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/estilo.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <script src="../js/sessao.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="pagina-dashboard">
+  <header class="header">
+    <div class="container">
+      <a class="titulo" href="../index.html">Autosample</a>
+      <nav aria-label="Navegação principal">
+        <ul class="navbar">
+          <li><a href="../index.html">Início</a></li>
+          <li><a href="../acervo.html">Acervo</a></li>
+          <li><a href="./dashboard.html" aria-current="page">Dashboard</a></li>
+          <li data-sessao="visitante"><a href="../login.html">Entrar</a></li>
+          <li class="btn-cadastro" data-sessao="visitante"><a href="../cadastro.html">Criar conta</a></li>
+          <li data-sessao="usuario" hidden><a href="../perfil.html">Meu Perfil</a></li>
+          <li data-sessao="admin" hidden><a href="../admin.html">Admin</a></li>
+          <li class="menu-sessao" data-sessao="usuario" hidden>
+            <a href="#" onclick="limparSessao(); return false">Sair</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+    <main class="painel">
+        <header class="painel-topo">
+            <div>
+                <h1>Emoções nas poesias e músicas</h1>
+                <p>O que eu senti nas poesias e músicas que criei.</p>
+            </div>
+            <p class="painel-status" id="statusPainel" role="status">Carregando dados…</p>
+        </header>
+
+        <section class="indicadores" aria-label="Indicadores do acervo">
+            <article class="indicador">
+                <span class="indicador-rotulo">Acervo total</span>
+                <strong class="indicador-valor" id="indQuantidade">—</strong>
+                <span class="indicador-detalhe" id="detalheQuantidade"></span>
+            </article>
+            <article class="indicador">
+                <span class="indicador-rotulo">Emoção dominante</span>
+                <strong class="indicador-valor" id="indFrequente">—</strong>
+                <span class="indicador-detalhe" id="detalheFrequente"></span>
+            </article>
+            <article class="indicador">
+                <span class="indicador-rotulo">Intensidade média</span>
+                <strong class="indicador-valor" id="indMedia">—</strong>
+                <span class="indicador-detalhe" id="detalheMedia"></span>
+            </article>
+            <article class="indicador">
+                <span class="indicador-rotulo">Pico emocional</span>
+                <strong class="indicador-valor" id="indIntensa">—</strong>
+                <span class="indicador-detalhe" id="detalheIntensa"></span>
+            </article>
+        </section>
+
+        <section class="painel-grade" id="analisePainel" aria-label="Análise das emoções" hidden>
+            <article class="cartao">
+                <h2>Obras por emoção</h2>
+                <div class="grafico-box">
+                    <canvas id="graficoEmocoes" role="img" aria-label="Contagem de poesias e músicas por emoção"></canvas>
+                </div>
+            </article>
+            <article class="cartao">
+                <h2>Evolução da intensidade emocional</h2>
+                <div class="grafico-box">
+                    <canvas id="graficoEvolucao" role="img" aria-label="Evolução da intensidade média de poesias e músicas por dia de cadastro"></canvas>
+                </div>
+            </article>
+        </section>
+
+        <article class="cartao cartao-conjuntos" id="conjuntosPainel" aria-label="Teoria dos conjuntos emocionais" hidden>
+            <div class="cartao-cabecalho">
+                <h2>Conjuntos Emocionais: Poesias (P) ∩ Músicas (M)</h2>
+                <p class="cartao-subtitulo" id="resumoUniao"></p>
+            </div>
+            <div class="conjuntos">
+                <section class="conjunto conjunto-poesias">
+                    <h3>Só nas poesias (P − M)</h3>
+                    <p id="resumoSoPoesias"></p>
+                    <ul id="listaSoPoesias"></ul>
+                </section>
+                <section class="conjunto conjunto-intersecao">
+                    <h3>Intersecção (P ∩ M)</h3>
+                    <p id="resumoIntersecao"></p>
+                    <ul id="listaIntersecao"></ul>
+                </section>
+                <section class="conjunto conjunto-musicas">
+                    <h3>Só nas músicas (M − P)</h3>
+                    <p id="resumoSoMusicas"></p>
+                    <ul id="listaSoMusicas"></ul>
+                </section>
+            </div>
+        </article>
+    </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Autosample &copy; 2026 · Feito por Matheus Santos <em>i s2 myLife</em></p>
+    </div>
+  </footer>
+
+    <script>
+        atualizarMenu().catch(console.error);
+
+        var statusPainel = document.getElementById("statusPainel");
+        var analisePainel = document.getElementById("analisePainel");
+        var conjuntosPainel = document.getElementById("conjuntosPainel");
+        var ambarPoesias = "#b45309";
+        var marromMusicas = "#3b1d0f";
+        var movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function formatarDecimal(valor) {
+            return valor.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        }
+
+        function formatarPercentual(parte, total) {
+            var percentual = total > 0 ? (parte * 100) / total : 0;
+            return formatarDecimal(percentual) + "%";
+        }
+
+        function formatarNota(media, escalaMaxima) {
+            return formatarDecimal(media) + " / " + escalaMaxima;
+        }
+
+        function quantidadeEmocoes(total) {
+            return total + (total === 1 ? " emoção" : " emoções");
+        }
+
+        function mostrarConjunto(idResumo, idLista, emocoes, totalUniao) {
+            document.getElementById(idResumo).textContent = quantidadeEmocoes(emocoes.length)
+                + " · " + formatarPercentual(emocoes.length, totalUniao);
+
+            var lista = document.getElementById(idLista);
+            for (var i = 0; i < emocoes.length; i++) {
+                var item = document.createElement("li");
+                item.textContent = emocoes[i];
+                lista.appendChild(item);
+            }
+        }
+
+        function mostrarConjuntos(emocoesPoesia, emocoesMusica) {
+            var soPoesias = [];
+            var intersecao = [];
+            var soMusicas = [];
+
+            for (var i = 0; i < emocoesPoesia.length; i++) {
+                var emocaoPoesia = emocoesPoesia[i];
+                if (emocoesMusica.indexOf(emocaoPoesia) >= 0) {
+                    intersecao.push(emocaoPoesia);
+                } else {
+                    soPoesias.push(emocaoPoesia);
+                }
+            }
+
+            for (var i = 0; i < emocoesMusica.length; i++) {
+                var emocaoMusica = emocoesMusica[i];
+                if (emocoesPoesia.indexOf(emocaoMusica) === -1) {
+                    soMusicas.push(emocaoMusica);
+                }
+            }
+
+            var totalUniao = soPoesias.length + intersecao.length + soMusicas.length;
+            document.getElementById("resumoUniao").textContent =
+                "União (P ∪ M) · " + quantidadeEmocoes(totalUniao) + " no acervo";
+            mostrarConjunto("resumoSoPoesias", "listaSoPoesias", soPoesias, totalUniao);
+            mostrarConjunto("resumoIntersecao", "listaIntersecao", intersecao, totalUniao);
+            mostrarConjunto("resumoSoMusicas", "listaSoMusicas", soMusicas, totalUniao);
+        }
+
+        function mostrarBarras(nomes, contagensPoesias, contagensMusicas,
+            registrosPoesias, registrosMusicas) {
+            new Chart(document.getElementById("graficoEmocoes"), {
+                type: "bar",
+                data: {
+                    labels: nomes,
+                    datasets: [
+                        { label: "Poesias", data: contagensPoesias, backgroundColor: ambarPoesias },
+                        { label: "Músicas", data: contagensMusicas, backgroundColor: marromMusicas }
+                    ]
+                },
+                options: {
+                    animation: !movimentoReduzido,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function (item) {
+                                    var totalCanal = item.datasetIndex === 0 ? registrosPoesias : registrosMusicas;
+                                    return item.dataset.label + ": " + item.raw + " · "
+                                        + formatarPercentual(item.raw, totalCanal) + " dos registros do formato";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function mostrarEvolucao(evolucao, escalaMaxima) {
+            var datas = [];
+            var rotulos = [];
+            var mediasPoesias = [];
+            var mediasMusicas = [];
+
+            for (var i = 0; i < evolucao.poesias.length; i++) {
+                datas.push(evolucao.poesias[i].data);
+            }
+            for (var i = 0; i < evolucao.musicas.length; i++) {
+                var dataMusica = evolucao.musicas[i].data;
+                if (datas.indexOf(dataMusica) === -1) {
+                    datas.push(dataMusica);
+                }
+            }
+            datas.sort();
+
+            for (var i = 0; i < datas.length; i++) {
+                var partes = datas[i].split("-");
+                rotulos.push(partes[2] + "/" + partes[1] + "/" + partes[0]);
+                mediasPoesias.push(null);
+                mediasMusicas.push(null);
+            }
+            for (var i = 0; i < evolucao.poesias.length; i++) {
+                var registroPoesia = evolucao.poesias[i];
+                mediasPoesias[datas.indexOf(registroPoesia.data)] = registroPoesia.intensidadeMedia;
+            }
+            for (var i = 0; i < evolucao.musicas.length; i++) {
+                var registroMusica = evolucao.musicas[i];
+                mediasMusicas[datas.indexOf(registroMusica.data)] = registroMusica.intensidadeMedia;
+            }
+
+            new Chart(document.getElementById("graficoEvolucao"), {
+                type: "line",
+                data: {
+                    labels: rotulos,
+                    datasets: [
+                        { label: "Poesias", data: mediasPoesias, borderColor: ambarPoesias, backgroundColor: ambarPoesias, tension: 0.3 },
+                        { label: "Músicas", data: mediasMusicas, borderColor: marromMusicas, backgroundColor: marromMusicas, tension: 0.3 }
+                    ]
+                },
+                options: {
+                    animation: !movimentoReduzido,
+                    maintainAspectRatio: false,
+                    spanGaps: true,
+                    scales: { y: { min: 0, max: 6 } },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (item) {
+                                    return item.dataset.label + ": " + formatarNota(item.raw, escalaMaxima);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function preencherPainel(dados) {
+            var escalaMaxima = dados.escalaMaxima;
+            var totalObras = dados.totalPoesias + dados.totalMusicas;
+            var nomes = [];
+            var contagensPoesias = [];
+            var contagensMusicas = [];
+            var emocoesPoesia = [];
+            var emocoesMusica = [];
+            var registrosPoesias = 0;
+            var registrosMusicas = 0;
+            var somaNotas = 0;
+            var nomeFrequente = "—";
+            var maiorTotal = 0;
+            var nomeIntensa = "—";
+            var maiorMedia = 0;
+
+           
+            for (var i = 0; i < dados.emocoes.length; i++) {
+                var emocao = dados.emocoes[i];
+                var totalEmocao = emocao.totalPoesias + emocao.totalMusicas;
+                var media = emocao.intensidadeMedia;
+                nomes.push(emocao.nome);
+                contagensPoesias.push(emocao.totalPoesias);
+                contagensMusicas.push(emocao.totalMusicas);
+
+                if (emocao.totalPoesias > 0) emocoesPoesia.push(emocao.nome);
+                if (emocao.totalMusicas > 0) emocoesMusica.push(emocao.nome);
+                registrosPoesias += emocao.totalPoesias;
+                registrosMusicas += emocao.totalMusicas;
+
+                if (totalEmocao > 0) somaNotas += Math.round(media * totalEmocao);
+                if (totalEmocao > maiorTotal) {
+                    maiorTotal = totalEmocao;
+                    nomeFrequente = emocao.nome;
+                }
+                if (media !== null && media > maiorMedia) {
+                    maiorMedia = media;
+                    nomeIntensa = emocao.nome;
+                }
+            }
+
+            document.getElementById("indQuantidade").textContent = totalObras + (totalObras === 1 ? " obra" : " obras");
+            document.getElementById("detalheQuantidade").textContent =
+                formatarPercentual(dados.totalPoesias, totalObras) + " Poesias (" + dados.totalPoesias + ") · "
+                + formatarPercentual(dados.totalMusicas, totalObras) + " Músicas (" + dados.totalMusicas + ")";
+
+            var totalRegistros = registrosPoesias + registrosMusicas;
+            if (totalRegistros === 0) {
+                if (totalObras === 0) {
+                    statusPainel.textContent = "Ainda não há poesias ou músicas cadastradas.";
+                } else {
+                    statusPainel.textContent = "Ainda não há emoções registradas nas obras do acervo.";
+                }
+                return;
+            }
+
+            var mediaGeral = somaNotas / totalRegistros;
+            document.getElementById("indFrequente").textContent = nomeFrequente;
+            document.getElementById("detalheFrequente").textContent =
+                maiorTotal + " de " + totalObras + " obras · " + formatarPercentual(maiorTotal, totalObras);
+            document.getElementById("indMedia").textContent = formatarNota(mediaGeral, escalaMaxima);
+            document.getElementById("detalheMedia").textContent = formatarPercentual(mediaGeral, escalaMaxima) + " da escala";
+            document.getElementById("indIntensa").textContent = nomeIntensa;
+            document.getElementById("detalheIntensa").textContent =
+                formatarNota(maiorMedia, escalaMaxima) + " · " + formatarPercentual(maiorMedia, escalaMaxima) + " da escala";
+
+            Chart.defaults.font.family = "Barlow, sans-serif";
+            Chart.defaults.font.size = 13;
+            Chart.defaults.color = marromMusicas;
+            analisePainel.hidden = false;
+            conjuntosPainel.hidden = false;
+            mostrarBarras(nomes, contagensPoesias, contagensMusicas, registrosPoesias, registrosMusicas);
+            mostrarConjuntos(emocoesPoesia, emocoesMusica);
+            mostrarEvolucao(dados.evolucao, escalaMaxima);
+            statusPainel.textContent = "";
+        }
+
+        pedirDados("/dashboard/emocoes-acervo")
+            .then(preencherPainel)
+            .catch(function () {
+                analisePainel.hidden = true;
+                conjuntosPainel.hidden = true;
+                statusPainel.textContent = "Não foi possível carregar os gráficos.";
+            });
+    </script>
+
+</body>
+
+</html>

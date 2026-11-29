@@ -2,10 +2,8 @@ var express = require("express");
 var router = express.Router();
 var acervoController = require("../controllers/acervoController");
 var sessao = require("../sessao");
-var responder = require("./responder");
 
 var admin = [sessao.exigirSessao, sessao.exigirAdmin];
-var mensagemPosicao = "Esta posição já está ocupada no Top 5.";
 
 function registrarColecao(colecao) {
     var rota = "/" + colecao;
@@ -15,10 +13,10 @@ function registrarColecao(colecao) {
         next();
     }
 
-    router.get(rota, escolherColecao, responder(acervoController.listar));
-    router.post(rota, admin, escolherColecao, responder(acervoController.salvar, mensagemPosicao));
-    router.put(rota + "/:id", admin, escolherColecao, responder(acervoController.salvar, mensagemPosicao));
-    router.delete(rota + "/:id", admin, escolherColecao, responder(acervoController.excluir));
+    router.get(rota, escolherColecao, acervoController.listar);
+    router.post(rota, admin, escolherColecao, acervoController.salvar);
+    router.put(rota + "/:id", admin, escolherColecao, acervoController.salvar);
+    router.delete(rota + "/:id", admin, escolherColecao, acervoController.excluir);
 }
 
 registrarColecao("referencias");

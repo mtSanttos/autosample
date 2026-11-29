@@ -1,3 +1,6 @@
+-- CREATE DATABASE autosample;
+
+USE autosample;
 
 
 CREATE TABLE usuario (
@@ -65,10 +68,10 @@ CREATE TABLE top_referencias (
   idReferencias INT PRIMARY KEY AUTO_INCREMENT,
   nome VARCHAR(100) NOT NULL,
   genero VARCHAR(100) NOT NULL,
-  origem VARCHAR(100),       -- Ex: "Hip-Hop 90s / Zona Sul SP"
-  impacto TEXT NOT NULL,            -- Por que é sua referência pessoal
+  origem VARCHAR(100),      
+  impacto TEXT NOT NULL,            
   link VARCHAR(255),
-  posicao TINYINT NOT NULL,          -- 1 a 5
+  posicao TINYINT NOT NULL,          
   dtCriacao DATETIME DEFAULT CURRENT_TIMESTAMP,
   fkUsuario INT NOT NULL,
   FOREIGN KEY (fkUsuario) REFERENCES usuario(id),
@@ -78,14 +81,14 @@ CREATE TABLE top_referencias (
 
 CREATE TABLE top_albuns (
   idAlbum INT PRIMARY KEY AUTO_INCREMENT,
-  titulo VARCHAR(100) NOT NULL,     -- Ex: "Sobrevivendo no Inferno"
-  artista VARCHAR(100) NOT NULL,    -- Ex: "Racionais MC's"
+  titulo VARCHAR(100) NOT NULL,     
+  artista VARCHAR(100) NOT NULL,   
   genero VARCHAR(100) NOT NULL,
-  ano INT,                          -- Ex: 1997
-  faixa_destaque VARCHAR(100),      -- Ex: "Capítulo 4, Versículo 3"
-  impacto TEXT NOT NULL,            -- O que esse disco causou na sua vida
+  ano INT,                         
+  faixa_destaque VARCHAR(100),      
+  impacto TEXT NOT NULL,            
   link VARCHAR(255),
-  posicao TINYINT NOT NULL,          -- 1 a 5
+  posicao TINYINT NOT NULL,         
   dtCriacao DATETIME DEFAULT CURRENT_TIMESTAMP,
   fkUsuario INT NOT NULL,
   FOREIGN KEY (fkUsuario) REFERENCES usuario(id),
@@ -95,11 +98,11 @@ CREATE TABLE top_albuns (
 
 CREATE TABLE old_school (
   idOldSchool INT PRIMARY KEY AUTO_INCREMENT,
-  titulo VARCHAR(100) NOT NULL,      -- Ex: "The Message" ou "Diário de um Detento"
-  artista VARCHAR(100) NOT NULL,     -- Ex: "Grandmaster Flash" ou "Racionais MC's"
-  ano INT,                           -- Ex: 1982
-  impacto TEXT,                      -- O que essa faixa representa para a história
-  link VARCHAR(255),                 -- Link YouTube / Spotify
+  titulo VARCHAR(100) NOT NULL,     
+  artista VARCHAR(100) NOT NULL,     
+  ano INT,                           
+  impacto TEXT,                      
+  link VARCHAR(255),                
   dtCriacao DATETIME DEFAULT CURRENT_TIMESTAMP,
   fkUsuario INT NOT NULL,
   FOREIGN KEY (fkUsuario) REFERENCES usuario(id)
@@ -119,6 +122,20 @@ CREATE TABLE perfil_musical (
 INSERT INTO emocao (nome)
 VALUES ('amor'), ('saudade'), ('verdade'), ('tristeza'), ('alegria'), ('realizacao'), ('orgulho');
 
+
+INSERT INTO poesia (titulo, texto, dtCriacao, fkUsuario) VALUES
+('Resistência', 'Resistente como as raízes de um Baobá\nMeu sangue tem as forças da Mãe África\nSangue forte, SANGUE, sangue escravizado\nSangue trabalhador, Preto\nSangue Derramado\nComo minhas lágrimas ao saber de histórias\nDos irmãos antigos, são negras memórias\nFico entristecido, ao mesmo tempo em fúria\nTanto sofrimento, situações injustas\nNaquele tempo, a resistência é mato\nAtualmente também é necessário\nLevantamos o país, igrejas, palácios\nFoi tudo construído com nossos próprios braços\nAlguns viraram vitimas de assassinatos\nFoi essa a recompensa\nDo duro trabalho, sem autoconsciência\nAlguns manipularam tipo massa de manobra\nSão muitos que ainda são contra lei de cotas', '2017-11-17 22:39:22', 1),
+('Sem margem para erros', 'Eles se sentem ameaçados,\nAtravessam pro outro lado,\nMe querem enjaulado\n Eles vão ser contrariados,\nInvestindo no meu saldo,\nFoco no alto salário,\nflow muito extraordinário\nMano, tem que dar certo\n Eu só tenho uma chance,\n eu não tenho privilégio\n O bote certeiro\nsem margem pra erro \nSomos fortes, somos preto \nSabemos muito bem o peso\n Não é questão de se limitar... Vou buscar o meu lugar\nHerdeiros de Mãe Afrika', '2019-11-19 22:47:25', 1),
+('Real MC', 'Erguendo a cabeça, me mantendo firme\n O que eu vivo alguns só vê em filme\n O verdadeiro MC cumprindo seu papel \nEu não vou deixar o meu povo ao léu \nA minha estratégia tá feita, o plano está armado \nEu não vou parar vou deixa o meu recado\n Muito para poucos, pouco para muitos\n O capitalismo que governa esse mundo \nO meu povo precisa de mais\n Ninguém mandou você tirar a nossa paz \nUm negro nunca pode descansar, temos que ficar atentos\n Fica esperto irmão a todo momento!\n Na rua é assim, a polícia é racista \nPra eles a cor preta... é uma pista \nInfelizmente se não for preso, vai pras mãos do legista \nEu não sou mais um, sou idealista\n Sou otimista, vou buscar minhas conquista', '2018-11-20 22:52:49', 1),
+('Ying & Yang', 'Sem meias palavras, vou seguindo a poesia\nContrariando a estatística, esse é meu dia-a-dia\nO sistema não vai aguentar quando eu começa a rimar\nCom ele eu aprendi a contraria as estatística\nO RAP com certeza mudou a minha vida\nEle é um cano na nuca do sistema\nPlayboy que vê a gente rapidamente nos condena.\nContra o preconceito ele luta também\nContra o capitalismo que nos faz de refém\nO RAP na verdade é uma missão humanitária\nUma só força, mais que necessária\nDe verso em verso, falando verdades mais a fundo\nIdeologias e realidades em rima, a cada segundo\nUm manifesto de revolução\nToda a favela em união.\nMuitas visões de uma realidade\nVários maloqueiro pronto pro combate\nO rap é como yin e yang\nUma parte se contém, a outra quer ver sangue', '2020-11-18 22:57:11', 1);
+
+INSERT INTO poesia_emocao (fkPoesia, fkEmocao, intensidade) VALUES
+(13, 7, 3),
+(14, 3, 4),
+(15, 7, 5),
+(16, 7, 4);
+
+
 SHOW TABLES;
 
 
@@ -133,3 +150,5 @@ GROUP BY e.nome;
 SELECT table_name, column_name, referenced_table_name, referenced_column_name
 FROM information_schema.key_column_usage
 WHERE table_schema = DATABASE() AND referenced_table_name IS NOT NULL;
+
+select * FROM poesia;
