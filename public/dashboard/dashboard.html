@@ -83,6 +83,8 @@
             </article>
         </section>
 
+        <p class="painel-status" id="statusGraficos" role="status" hidden></p>
+
         <article class="cartao cartao-conjuntos" id="conjuntosPainel" aria-label="Teoria dos conjuntos emocionais" hidden>
             <div class="cartao-cabecalho">
                 <h2>Conjuntos Emocionais: Poesias (P) ∩ Músicas (M)</h2>
@@ -119,6 +121,7 @@
 
         var statusPainel = document.getElementById("statusPainel");
         var analisePainel = document.getElementById("analisePainel");
+        var statusGraficos = document.getElementById("statusGraficos");
         var conjuntosPainel = document.getElementById("conjuntosPainel");
         var ambarPoesias = "#b45309";
         var marromMusicas = "#3b1d0f";
@@ -146,6 +149,14 @@
                 + " · " + formatarPercentual(emocoes.length, totalUniao);
 
             var lista = document.getElementById(idLista);
+            lista.textContent = "";
+            if (emocoes.length === 0) {
+                var aviso = document.createElement("li");
+                aviso.textContent = "Nenhuma emoção neste conjunto";
+                lista.appendChild(aviso);
+                return;
+            }
+
             for (var i = 0; i < emocoes.length; i++) {
                 var item = document.createElement("li");
                 item.textContent = emocoes[i];
@@ -250,15 +261,29 @@
                 data: {
                     labels: rotulos,
                     datasets: [
-                        { label: "Poesias", data: mediasPoesias, borderColor: ambarPoesias, backgroundColor: ambarPoesias, tension: 0.3 },
-                        { label: "Músicas", data: mediasMusicas, borderColor: marromMusicas, backgroundColor: marromMusicas, tension: 0.3 }
+                        {
+                            label: "Poesias",
+                            data: mediasPoesias,
+                            borderColor: ambarPoesias,
+                            backgroundColor: ambarPoesias,
+                            pointRadius: evolucao.poesias.length === 1 ? 5 : 3,
+                            tension: 0.3
+                        },
+                        {
+                            label: "Músicas",
+                            data: mediasMusicas,
+                            borderColor: marromMusicas,
+                            backgroundColor: marromMusicas,
+                            pointRadius: evolucao.musicas.length === 1 ? 5 : 3,
+                            tension: 0.3
+                        }
                     ]
                 },
                 options: {
                     animation: !movimentoReduzido,
                     maintainAspectRatio: false,
                     spanGaps: true,
-                    scales: { y: { min: 0, max: 6 } },
+                    scales: { y: { min: 0, max: escalaMaxima + 1 } },
                     plugins: {
                         tooltip: {
                             callbacks: {
@@ -288,7 +313,7 @@
             var nomeIntensa = "—";
             var maiorMedia = 0;
 
-           
+            // Se houver empate, a primeira emoção em ordem alfabética fica no indicador.
             for (var i = 0; i < dados.emocoes.length; i++) {
                 var emocao = dados.emocoes[i];
                 var totalEmocao = emocao.totalPoesias + emocao.totalMusicas;
@@ -338,15 +363,22 @@
             document.getElementById("detalheIntensa").textContent =
                 formatarNota(maiorMedia, escalaMaxima) + " · " + formatarPercentual(maiorMedia, escalaMaxima) + " da escala";
 
-            Chart.defaults.font.family = "Barlow, sans-serif";
-            Chart.defaults.font.size = 13;
-            Chart.defaults.color = marromMusicas;
-            analisePainel.hidden = false;
-            conjuntosPainel.hidden = false;
-            mostrarBarras(nomes, contagensPoesias, contagensMusicas, registrosPoesias, registrosMusicas);
             mostrarConjuntos(emocoesPoesia, emocoesMusica);
-            mostrarEvolucao(dados.evolucao, escalaMaxima);
+            conjuntosPainel.hidden = false;
             statusPainel.textContent = "";
+
+            try {
+                Chart.defaults.font.family = "Barlow, sans-serif";
+                Chart.defaults.font.size = 13;
+                Chart.defaults.color = marromMusicas;
+                analisePainel.hidden = false;
+                mostrarBarras(nomes, contagensPoesias, contagensMusicas, registrosPoesias, registrosMusicas);
+                mostrarEvolucao(dados.evolucao, escalaMaxima);
+            } catch (erro) {
+                analisePainel.hidden = true;
+                statusGraficos.textContent = "Não foi possível carregar os gráficos.";
+                statusGraficos.hidden = false;
+            }
         }
 
         pedirDados("/dashboard/emocoes-acervo")
@@ -354,7 +386,7 @@
             .catch(function () {
                 analisePainel.hidden = true;
                 conjuntosPainel.hidden = true;
-                statusPainel.textContent = "Não foi possível carregar os gráficos.";
+                statusPainel.textContent = "Não foi possível carregar os dados do painel.";
             });
     </script>
 
