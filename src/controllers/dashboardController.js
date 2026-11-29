@@ -19,6 +19,79 @@ async function buscarEmocoesPoesia(req, res, next) {
     }
 }
 
+function agruparPorDia(registros) {
+    var dias = [];
+    var dia;
+    var somaNotas = 0;
+    var quantidade = 0;
+
+    for (var i = 0; i < registros.length; i++) {
+        var registro = registros[i];
+        var dataCadastro = registro.dtCriacao;
+        // O DATETIME do MySQL representa o horário local de cadastro.
+        var data = dataCadastro.getFullYear() + "-"
+            + String(dataCadastro.getMonth() + 1).padStart(2, "0") + "-"
+            + String(dataCadastro.getDate()).padStart(2, "0");
+
+        if (!dia || dia.data !== data) {
+            dia = { data: data, intensidadeMedia: null };
+            dias.push(dia);
+            somaNotas = 0;
+            quantidade = 0;
+        }
+
+        var total = Number(registro.total);
+        somaNotas += Math.round(Number(registro.media) * total);
+        quantidade += total;
+        dia.intensidadeMedia = somaNotas / quantidade;
+    }
+
+    return dias;
+}
+
+async function buscarEmocoesAcervo(req, res, next) {
+    try {
+        var dados = await dashboardModel.buscarEmocoesAcervo();
+        var poesias = dados.poesias;
+        var musicas = dados.musicas;
+        var emocoes = [];
+
+        // As duas consultas partem do mesmo catálogo, ordenado pelo nome.
+        for (var i = 0; i < poesias.emocoes.length; i++) {
+            var poesia = poesias.emocoes[i];
+            var musica = musicas.emocoes[i];
+            var totalPoesias = Number(poesia.total);
+            var totalMusicas = Number(musica.total);
+            // A intensidade é inteira. Média vezes contagem recupera a soma das notas.
+            var somaPoesias = Math.round(Number(poesia.media) * totalPoesias);
+            var somaMusicas = Math.round(Number(musica.media) * totalMusicas);
+            var total = totalPoesias + totalMusicas;
+
+            emocoes.push({
+                nome: poesia.nome,
+                totalPoesias: totalPoesias,
+                totalMusicas: totalMusicas,
+                mediaPoesias: totalPoesias > 0 ? somaPoesias / totalPoesias : null,
+                mediaMusicas: totalMusicas > 0 ? somaMusicas / totalMusicas : null,
+                intensidadeMedia: total > 0 ? (somaPoesias + somaMusicas) / total : null
+            });
+        }
+
+        res.json({
+            totalPoesias: Number(poesias.total),
+            totalMusicas: Number(musicas.total),
+            escalaMaxima: 5,
+            emocoes: emocoes,
+            evolucao: {
+                poesias: agruparPorDia(poesias.registros),
+                musicas: agruparPorDia(musicas.registros)
+            }
+        });
+    } catch (erro) {
+        next(erro);
+    }
+}
+
 async function listarEmocoes(req, res, next) {
     try {
         res.json(await dashboardModel.listarEmocoes());
@@ -114,6 +187,6 @@ function excluirMusica(req, res, next) {
 }
 
 module.exports = {
-    buscarEmocoesPoesia, listarEmocoes, listarPoesias, listarMusicas,
+    buscarEmocoesPoesia, buscarEmocoesAcervo, listarEmocoes, listarPoesias, listarMusicas,
     salvarPoesia, salvarMusica, excluirPoesia, excluirMusica
 };

@@ -15,6 +15,41 @@ function buscarEmocoesPoesia() {
     `);
 }
 
+async function buscarDadosDoFormato(tipo, conexao) {
+    var obra = obras[tipo];
+    var resultadoTotal = await database.executar(`
+        SELECT COUNT(*) AS total
+        FROM ${obra.tabela};
+    `, [], conexao);
+
+    // O decimal guarda precisão suficiente para recuperar a soma das notas inteiras.
+    var emocoes = await database.executar(`
+        SELECT e.nome, COUNT(v.fkEmocao) AS total, AVG(v.intensidade * 1.00000000000) AS media
+        FROM emocao e
+        LEFT JOIN ${obra.vinculo} v ON v.fkEmocao = e.idEmocao
+        GROUP BY e.nome
+        ORDER BY e.nome;
+    `, [], conexao);
+
+    var registros = await database.executar(`
+        SELECT o.dtCriacao, COUNT(v.intensidade) AS total, AVG(v.intensidade * 1.00000000000) AS media
+        FROM ${obra.tabela} o
+        JOIN ${obra.vinculo} v ON v.${obra.fk} = o.${obra.id}
+        GROUP BY o.dtCriacao
+        ORDER BY o.dtCriacao;
+    `, [], conexao);
+
+    return { total: resultadoTotal[0].total, emocoes: emocoes, registros: registros };
+}
+
+function buscarEmocoesAcervo() {
+    return database.transacao(async function (conexao) {
+        var poesias = await buscarDadosDoFormato("poesia", conexao);
+        var musicas = await buscarDadosDoFormato("musica", conexao);
+        return { poesias: poesias, musicas: musicas };
+    });
+}
+
 function listarEmocoes() {
     return database.executar("SELECT idEmocao, nome FROM emocao ORDER BY idEmocao;");
 }
@@ -159,4 +194,4 @@ function excluirObra(tipo, id) {
     });
 }
 
-module.exports = { buscarEmocoesPoesia, listarEmocoes, listarObras, salvarObra, excluirObra };
+module.exports = { buscarEmocoesPoesia, buscarEmocoesAcervo, listarEmocoes, listarObras, salvarObra, excluirObra };

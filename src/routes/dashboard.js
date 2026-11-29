@@ -6,6 +6,7 @@ var sessao = require("../sessao");
 var admin = [sessao.exigirSessao, sessao.exigirAdmin];
 
 router.get("/emocoes-poesia", dashboardController.buscarEmocoesPoesia);
+router.get("/emocoes-acervo", dashboardController.buscarEmocoesAcervo);
 router.get("/emocoes", dashboardController.listarEmocoes);
 router.get("/listar-poesias", dashboardController.listarPoesias);
 router.get("/listar-musicas", dashboardController.listarMusicas);
