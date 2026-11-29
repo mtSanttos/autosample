@@ -82,8 +82,8 @@ autosample/
 │   ├── acervo.html
 │   ├── perfil.html
 │   ├── dashboard/
-│   │   └── painel.html
-│   ├── css/           # estilo.css, painel.css, home.css
+│   │   └── dashboard.html
+│   ├── css/           # estilo.css, dashboard.css, home.css
 │   ├── js/
 │   └── assets/        # imagens
 ├── src/               # back-end
