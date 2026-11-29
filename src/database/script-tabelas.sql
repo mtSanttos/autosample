@@ -1,4 +1,4 @@
--- Selecione o schema do Autosample antes de rodar em um banco vazio.
+
 
 CREATE TABLE usuario (
 id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
