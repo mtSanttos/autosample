@@ -218,12 +218,41 @@
     max-width: none;
     display: grid;
     grid-template-rows: auto auto 1fr auto;
-    gap: 12px;
-    padding: 10px 16px;
+    gap: 10px;
+    padding: 10px 24px;
   }
 
   body.pagina-dashboard .painel-grade {
     min-height: 0;
+  }
+
+  .painel-topo > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+
+  body.pagina-dashboard .indicador {
+    padding: 8px 12px;
+  }
+
+  .painel-grade .cartao h2,
+  .cartao-conjuntos h2 {
+    line-height: 1.2;
+  }
+
+  .cartao-conjuntos {
+    padding-block: 8px;
+  }
+
+  .cartao-conjuntos .cartao-cabecalho h2 {
+    margin: 0;
+  }
+
+  .conjunto {
+    padding-block: 6px;
+    line-height: 1.2;
   }
 
   body.pagina-dashboard .grafico-box {
