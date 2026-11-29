@@ -32,11 +32,11 @@ async function buscarDadosDoFormato(tipo, conexao) {
     `, [], conexao);
 
     var registros = await database.executar(`
-        SELECT o.dtCriacao, COUNT(v.intensidade) AS total, AVG(v.intensidade * 1.00000000000) AS media
+        SELECT YEAR(o.dtCriacao) AS dtCriacao, COUNT(v.intensidade) AS total, AVG(v.intensidade * 1.00000000000) AS media
         FROM ${obra.tabela} o
         JOIN ${obra.vinculo} v ON v.${obra.fk} = o.${obra.id}
-        GROUP BY o.dtCriacao
-        ORDER BY o.dtCriacao;
+        GROUP BY YEAR(o.dtCriacao)
+        ORDER BY YEAR(o.dtCriacao);
     `, [], conexao);
 
     return { total: resultadoTotal[0].total, emocoes: emocoes, registros: registros };

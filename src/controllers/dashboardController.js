@@ -19,34 +19,18 @@ async function buscarEmocoesPoesia(req, res, next) {
     }
 }
 
-function agruparPorDia(registros) {
-    var dias = [];
-    var dia;
-    var somaNotas = 0;
-    var quantidade = 0;
+function agruparPorAno(registros) {
+    var anos = [];
 
     for (var i = 0; i < registros.length; i++) {
         var registro = registros[i];
-        var dataCadastro = registro.dtCriacao;
-        // O DATETIME do MySQL representa o horário local de cadastro.
-        var data = dataCadastro.getFullYear() + "-"
-            + String(dataCadastro.getMonth() + 1).padStart(2, "0") + "-"
-            + String(dataCadastro.getDate()).padStart(2, "0");
-
-        if (!dia || dia.data !== data) {
-            dia = { data: data, intensidadeMedia: null };
-            dias.push(dia);
-            somaNotas = 0;
-            quantidade = 0;
-        }
-
-        var total = Number(registro.total);
-        somaNotas += Math.round(Number(registro.media) * total);
-        quantidade += total;
-        dia.intensidadeMedia = somaNotas / quantidade;
+        anos.push({
+            data: String(registro.dtCriacao),
+            intensidadeMedia: Number(registro.media)
+        });
     }
 
-    return dias;
+    return anos;
 }
 
 async function buscarEmocoesAcervo(req, res, next) {
@@ -83,8 +67,8 @@ async function buscarEmocoesAcervo(req, res, next) {
             escalaMaxima: 5,
             emocoes: emocoes,
             evolucao: {
-                poesias: agruparPorDia(poesias.registros),
-                musicas: agruparPorDia(musicas.registros)
+                poesias: agruparPorAno(poesias.registros),
+                musicas: agruparPorAno(musicas.registros)
             }
         });
     } catch (erro) {
