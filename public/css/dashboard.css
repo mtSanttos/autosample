@@ -119,6 +119,14 @@
   font-weight: 600;
 }
 
+.grafico-cabecalho {
+  margin-bottom: 8px;
+}
+
+.painel-grade .grafico-cabecalho h2 {
+  margin-bottom: 2px;
+}
+
 .grafico-box {
   position: relative;
   height: 260px;
