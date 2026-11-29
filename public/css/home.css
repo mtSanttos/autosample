@@ -179,7 +179,7 @@
 }
 
 .como-funciona .container,
-.capas .container,
+.linha-do-tempo .container,
 .bastidores .container {
   flex-direction: column;
   gap: 20px;
@@ -247,8 +247,7 @@
   line-height: 1.4;
 }
 
-/* O ano fica no mesmo cartão que a capa. */
-.capas {
+.linha-do-tempo {
   padding: clamp(36px, 6vw, 64px) 0;
   scroll-margin-top: 88px;
   background:
@@ -260,7 +259,9 @@
 .timeline-intercalada {
   position: relative;
   width: 100%;
-  margin-top: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .timeline-intercalada::before {
@@ -290,7 +291,7 @@
   margin-bottom: 0;
 }
 
-.timeline-item.direita {
+.timeline-item:nth-child(even) {
   margin-left: calc(50% + 18px);
 }
 
@@ -298,20 +299,18 @@
   content: "";
   position: absolute;
   top: 28px;
+  right: -18px;
   width: 18px;
   height: 2px;
   background: var(--dourado);
 }
 
-.timeline-item.esquerda::after {
-  right: -18px;
-}
-
-.timeline-item.direita::after {
+.timeline-item:nth-child(even)::after {
   left: -18px;
+  right: auto;
 }
 
-.capa-cabecalho {
+.timeline-cabecalho {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -327,7 +326,7 @@
   font-weight: 800;
 }
 
-.capa-cabecalho h3 {
+.timeline-cabecalho h3 {
   margin: 0;
   font-family: var(--fonte-rua);
   font-size: clamp(1rem, 2vw, 1.3rem);
@@ -342,8 +341,31 @@
   background: #25130c;
 }
 
-.capa-moldura {
-  aspect-ratio: 2 / 1;
+.timeline-foto {
+  margin: 0;
+}
+
+.timeline-galeria {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-foto .moldura-foto {
+  border: 1px solid var(--borda-dourada);
+  background: var(--creme);
+}
+
+.timeline-familia {
+  align-items: start;
+}
+
+.timeline-familia .moldura-foto {
+  aspect-ratio: 3 / 4;
+}
+
+.timeline-familia .timeline-ano {
+  display: inline-block;
+  margin-top: 6px;
 }
 
 .moldura-foto img {
@@ -365,7 +387,7 @@
   border-radius: 3px;
 }
 
-.capa-legenda {
+.timeline-legenda {
   margin: 6px 0 0;
   font-weight: 600;
 }
@@ -385,13 +407,20 @@
   font-weight: 700;
 }
 
+@media (min-width: 769px) {
+  .timeline-galeria {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .sobre-autosample,
   .passos-grid {
     grid-template-columns: 1fr;
   }
 
-  .capas {
+  .linha-do-tempo {
     scroll-margin-top: 0;
   }
 
@@ -400,13 +429,13 @@
   }
 
   .timeline-item,
-  .timeline-item.direita {
+  .timeline-item:nth-child(even) {
     width: calc(100% - 22px);
     margin-left: 22px;
   }
 
-  .timeline-item.esquerda::after,
-  .timeline-item.direita::after {
+  .timeline-item::after,
+  .timeline-item:nth-child(even)::after {
     left: -16px;
     right: auto;
     width: 16px;
