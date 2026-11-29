@@ -16,6 +16,11 @@
   gap: 4px 16px;
 }
 
+.painel-topo > div {
+  display: grid;
+  gap: 4px;
+}
+
 .painel-topo h1 {
   margin: 0;
   color: var(--dourado);
@@ -232,13 +237,6 @@
 
   body.pagina-dashboard .painel-grade {
     min-height: 0;
-  }
-
-  .painel-topo > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 16px;
   }
 
   body.pagina-dashboard .indicador {

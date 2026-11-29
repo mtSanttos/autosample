@@ -39,7 +39,7 @@
     <main class="painel">
         <header class="painel-topo">
             <div>
-                <h1>Emoções nas poesias e músicas</h1>
+                <h1>Emoções nas minhas Obras</h1>
                 <p>O que eu senti nas poesias e músicas que criei.</p>
             </div>
             <p class="painel-status" id="statusPainel" role="status">Carregando dados…</p>
@@ -70,7 +70,10 @@
 
         <section class="painel-grade" id="analisePainel" aria-label="Análise das emoções" hidden>
             <article class="cartao">
-                <h2>Obras por emoção</h2>
+                <div class="grafico-cabecalho">
+                    <h2>Obras por emoção</h2>
+                    <p class="cartao-subtitulo">Quantidade de poesias e músicas por emoção</p>
+                </div>
                 <div class="grafico-box">
                     <canvas id="graficoEmocoes" role="img" aria-label="Contagem de poesias e músicas por emoção"></canvas>
                 </div>
@@ -78,7 +81,7 @@
             <article class="cartao">
                 <div class="grafico-cabecalho">
                     <h2>Evolução da intensidade emocional</h2>
-                    <p class="cartao-subtitulo">Média por ano de cadastro</p>
+                    <p class="cartao-subtitulo">Média por ano</p>
                 </div>
                 <div class="grafico-box">
                     <canvas id="graficoEvolucao" role="img" aria-label="Evolução da intensidade média de poesias e músicas por ano de cadastro"></canvas>
