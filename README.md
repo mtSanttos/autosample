@@ -237,9 +237,9 @@ Entre pela tela de login para abrir o Admin.
 - [x] Banco de dados modelado
 - [x] API: cadastro e login
 - [x] CRUD do acervo e do perfil musical
-- [ ] Site
-- [ ] Pesquisa e documentação
-- [ ] Revisão final
+- [x] Site
+- [x] Pesquisa e documentação
+- [x] Revisão final
 
 ## 👤 Autor
 
