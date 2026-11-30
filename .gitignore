@@ -150,3 +150,7 @@ vite.config.ts.timestamp-*
 
 .env.dev
 
+# Temporary documentation files
+/.docs/**/~$*.docx
+/.docs/**/*.mwb.bak
+
