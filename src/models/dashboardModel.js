@@ -22,7 +22,7 @@ async function buscarDadosDoFormato(tipo, conexao) {
         FROM ${obra.tabela};
     `, [], conexao);
 
-    // O decimal guarda precisão suficiente para recuperar a soma das notas inteiras.
+   
     var emocoes = await database.executar(`
         SELECT e.nome, COUNT(v.fkEmocao) AS total, AVG(v.intensidade * 1.00000000000) AS media
         FROM emocao e
@@ -77,7 +77,6 @@ async function listarObras(tipo) {
     var registros = [];
     var registro;
 
-    // O ORDER BY deixa juntas todas as linhas da mesma obra.
     for (var i = 0; i < linhas.length; i++) {
         var linha = linhas[i];
 
@@ -165,12 +164,10 @@ function salvarObra(tipo, id, dados, emocoes, idUsuario) {
                 return null;
             }
 
-            // Na edição, a lista enviada substitui os vínculos anteriores.
             var excluirVinculos = `DELETE FROM ${obra.vinculo} WHERE ${obra.fk} = ?;`;
             await database.executar(excluirVinculos, [idObra], conexao);
         }
 
-        // Se um vínculo falhar, a transação desfaz também a alteração da obra.
         await salvarVinculos(obra, idObra, emocoes, conexao);
 
         if (tipo === "poesia") {

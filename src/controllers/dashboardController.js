@@ -40,13 +40,11 @@ async function buscarEmocoesAcervo(req, res, next) {
         var musicas = dados.musicas;
         var emocoes = [];
 
-        // As duas consultas partem do mesmo catálogo, ordenado pelo nome.
         for (var i = 0; i < poesias.emocoes.length; i++) {
             var poesia = poesias.emocoes[i];
             var musica = musicas.emocoes[i];
             var totalPoesias = Number(poesia.total);
             var totalMusicas = Number(musica.total);
-            // A intensidade é inteira. Média vezes contagem recupera a soma das notas.
             var somaPoesias = Math.round(Number(poesia.media) * totalPoesias);
             var somaMusicas = Math.round(Number(musica.media) * totalMusicas);
             var total = totalPoesias + totalMusicas;
@@ -101,7 +99,6 @@ async function listarMusicas(req, res, next) {
 }
 
 function lerEmocoes(corpo) {
-    // Os cadastros antigos enviavam só uma emoção fora do vetor.
     var lista = corpo.emocoes;
     if (lista === undefined) lista = [{ nome: corpo.emocao, intensidade: corpo.intensidade }];
 
